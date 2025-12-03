@@ -1,102 +1,70 @@
-# Previsão de Consumo de Combustível
+# ⛽ ConsPredict IA - Previsão de Consumo de Combustível
 
-Projeto para análise e previsão do consumo de combustível  usando modelos de machine learning e visualizações interativas.
+Este projeto é uma aplicação *End-to-End* de Machine Learning desenvolvida para prever a eficiência de combustível de veículos (em **Km/L**).
 
-## Visão geral
-
-Este repositório contém código e recursos para treinar modelos que prevêem o consumo de combustível (por exemplo, milhas por galão — MPG), além de algumas páginas/plots para visualizar resultados.
-
-Arquivos principais:
-
-- `app_mpg.py`: script principal (possivelmente servidor/runner) para treinar/servir o modelo.
-- `index.html`: página HTML de interface/visualização localizada na raiz.
-- `plots/`: pasta com gráficos gerados pelo projeto.
-- `curl/`: (ex.: exemplos de chamadas `curl` para API ou coletar dados).
-
-## Pré-requisitos
-
-- Python 3.8+ (recomendado)
-- Recomenda-se criar um ambiente virtual antes de instalar dependências.
-
-Dependências típicas (instale conforme o seu uso):
-
-```
-pip install pandas numpy scikit-learn matplotlib seaborn
-# Se houver servidor web/API
-pip install flask
-```
-
-Observação: se houver um `requirements.txt` no repositório, utilize `pip install -r requirements.txt`.
-
-## Instalação (Windows PowerShell)
-
-1. Criar e ativar ambiente virtual:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate
-```
-
-2. Instalar dependências:
-
-```powershell
-pip install -r requirements.txt
-# ou instale manualmente as bibliotecas listadas na seção Pré-requisitos
-```
-
-## Executando o projeto
-
-As instruções abaixo são genéricas; adapte de acordo com o comportamento de `app_mpg.py`.
-
-- Para executar o script principal:
-
-```powershell
-python app_mpg.py
-```
-
-- Se `app_mpg.py` iniciar uma API/servidor, abra o navegador em `http://localhost:5000/` (ou porta indicada no script) e utilize `index.html` como front-end, se aplicável.
-
-- Para visualizar gráficos gerados localmente, abra arquivos em `plots/` na pasta do projeto.
-
-## Estrutura recomendada de dados
-
-- Caso seu pipeline espere um dataset, coloque-o em `data/` (não incluído por padrão).
-- Exemplo de formato esperado: CSV com colunas como `mpg`, `cylinders`, `displacement`, `horsepower`, `weight`, `acceleration`, `model_year`, `origin`.
-
-## Exemplos de uso
-
-- Gerar predições via linha de comando ou endpoint (exemplo com `curl`):
-
-```powershell
-# Exemplo hipotético de chamada para um endpoint local
-curl -X POST http://localhost:5000/predict -H "Content-Type: application/json" -d "{\"cylinders\":4,\"displacement\":140,\"horsepower\":90,\"weight\":2264,\"acceleration\":15.5,\"model_year\":82,\"origin\":1}"
-```
-
-Adapte o JSON ao formato que sua API espera (veja `curl/` para exemplos existentes).
-
-## Boas práticas e notas
-
-- Versione os modelos gerados (hash/versão) e os conjuntos de dados se planeja reproduzir resultados.
-- Adicione um `requirements.txt` fixando versões se for compartilhar o projeto.
-- Considere adicionar `README` em inglês se for distribuir para público internacional.
-
-## Contribuições
-
-1. Abra uma issue descrevendo a sugestão ou bug.
-2. Faça um fork, implemente a alteração e submeta um Pull Request.
-
-## Licença
-
-Adicione aqui a licença do projeto (ex.: `MIT`, `GPL-3.0`) ou indique que está sob uso privado.
-
-## Contato
-
-Para dúvidas e contribuições, deixe seu contato no repositório ou descreva como preferir ser contatado.
+Utiliza uma arquitetura moderna separando o motor de Inteligência Artificial (Backend em Python/Flask) da interface de usuário (Frontend em HTML/JS), garantindo performance e usabilidade.
 
 ---
 
-Se quiser, eu posso:
+## 🧠 O Cérebro: Machine Learning (Ensemble)
 
-- Ajustar o `README.md` com descrição mais detalhada do `app_mpg.py` (o que o script faz exatamente).
-- Gerar um `requirements.txt` com as dependências exatas após você confirmar as bibliotecas usadas.
-- Adicionar instruções específicas de execução se me enviar o conteúdo de `app_mpg.py`.
+Diferente de abordagens simples, este projeto utiliza uma técnica avançada chamada **Voting Regressor (Ensemble)**. O modelo combina a "opinião" de dois algoritmos distintos para gerar uma predição mais robusta:
+
+1.  **K-Nearest Neighbors (KNN):** Prediz com base na similaridade com veículos históricos (vizinhos).
+2.  **Decision Tree (Árvore de Decisão):** Prediz com base em regras hierárquicas (ex: "Se peso > 2000kg...").
+
+### 📊 Performance do Modelo
+Após tratamento de dados e remoção de *outliers* via IQR:
+* **R² Score (Precisão):** 83.2%
+* **Erro Médio (MAE):** ~1.01 km/l
+* **Dataset Utilizado:** Auto MPG (UCI Machine Learning Repository), adaptado para unidades brasileiras (Kg e Km/L).
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+* **Linguagem:** Python 3.10+
+* **Bibliotecas ML:** `scikit-learn`, `pandas`, `numpy`, `seaborn`
+* **Backend API:** Flask + Flask-CORS
+* **Frontend:** HTML5, CSS3, JavaScript (Fetch API)
+* **Persistência:** Pickle (`.pkl`)
+
+---
+
+## 🚀 Como Executar o Projeto
+
+O projeto funciona em duas partes que devem rodar simultaneamente.
+
+### Pré-requisitos
+Instale as dependências necessárias:
+```bash
+pip install flask flask-cors scikit-learn pandas numpy requests
+Passo 1: Iniciar a API (Backend)
+No terminal, dentro da pasta do projeto:
+
+Bash
+
+python app_mpg.py
+O servidor iniciará em http://127.0.0.1:5000.
+
+Passo 2: Acessar a Interface (Frontend)
+Abra o arquivo index.html diretamente no seu navegador (duplo clique).
+
+📂 Estrutura de Arquivos
+treinamento.ipynb (ou script Python): Código usado no Google Colab para limpar dados, treinar e exportar o modelo.
+
+voting_mpg_model_ptbr.pkl: O arquivo binário contendo o modelo treinado.
+
+app_mpg.py: O servidor Flask que carrega o .pkl e recebe requisições.
+
+index.html: A interface visual para o usuário final.
+
+⚙️ Funcionalidades de Usabilidade
+Conversão Automática: O modelo treinado já opera nativamente em Quilogramas e Km/L, eliminando a necessidade de conversão mental por parte do usuário brasileiro.
+
+Validação de Dados: O sistema impede entradas inválidas.
+
+Feedback Visual: Exibe o consumo estimado com destaque visual.
+
+Autor: Nathan Lacerda da Silva
+Disciplina: Inteligência Artificial

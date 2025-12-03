@@ -2,160 +2,85 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Previsão de Consumo de Combustível (API Flask)</title>
+    <title>Previsão de Consumo (Modelo Final)</title>
     <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            max-width: 600px; 
-            margin: 40px auto; 
-            padding: 20px; 
-            border: 1px solid #ccc; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        h1 { 
-            color: #333; 
-            text-align: center; 
-            font-size: 24px;
-        }
-        .header-emoji {
-            font-size: 28px;
-            margin-right: 10px;
-        }
-        label { 
-            display: block; 
-            margin-top: 15px; 
-            font-weight: bold; 
-            color: #555;
-        }
-        input[type="number"], input[type="range"] { 
-            width: 95%; 
-            padding: 8px; 
-            margin-top: 5px; 
-            border: 1px solid #ddd; 
-            border-radius: 4px; 
-            box-sizing: border-box;
-        }
-        button { 
-            background-color: #007bff; 
-            color: white; 
-            padding: 12px 15px; 
-            border: none; 
-            border-radius: 4px; 
-            cursor: pointer; 
-            margin-top: 25px; 
-            width: 100%; 
-            font-size: 16px;
-            transition: background-color 0.3s;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
-        #resultado { 
-            margin-top: 30px; 
-            padding: 20px; 
-            background-color: #f8f9fa; 
-            border: 1px solid #e9ecef;
-            border-radius: 4px; 
-            font-size: 1.1em; 
-            text-align: center; 
-        }
-        .result-title {
-            font-weight: bold;
-            font-size: 1.3em;
-            display: block;
-            margin-bottom: 5px;
-        }
-        .unit-detail {
-            font-size: 0.9em; 
-            color: #6c757d;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 40px auto; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); background-color: #ffffff; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 10px; }
+        p.subtitle { text-align: center; color: #7f8c8d; margin-bottom: 30px; }
+        label { display: block; margin-top: 20px; font-weight: 600; color: #34495e; }
+        span.value-display { float: right; color: #3498db; font-weight: bold; }
+        input[type="range"] { width: 100%; margin-top: 10px; cursor: pointer; }
+        input[type="number"] { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #bdc3c7; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        button { background-color: #27ae60; color: white; padding: 15px; border: none; border-radius: 8px; cursor: pointer; margin-top: 30px; width: 100%; font-size: 18px; font-weight: bold; transition: background 0.3s; }
+        button:hover { background-color: #2ecc71; }
+        #resultado { margin-top: 30px; padding: 20px; background-color: #f1f9f4; border: 1px solid #d5f5e3; border-radius: 8px; text-align: center; display: none; }
     </style>
 </head>
 <body>
 
-    <h1><span class="header-emoji">🚗</span> Predição de Consumo </h1>
-    <p>Insira os parâmetros do veículo para obter a estimativa via API Flask.</p>
+    <h1>⛽ ConsPredict IA</h1>
+    <p class="subtitle">Modelo Ensemble Robusto (R² 83%)</p>
     
-    <label for="horsepower">Potência (Em cavalos): <span id="hp_value">100</span></label>
-    <input type="range" id="horsepower" min="40" max="230" value="100" oninput="document.getElementById('hp_value').innerText = this.value">
+    <label for="potencia">Potência (CV): <span id="val_potencia" class="value-display">100</span></label>
+    <input type="range" id="potencia" min="45" max="230" value="100" oninput="document.getElementById('val_potencia').innerText = this.value">
     
-    <label for="weight">Peso (Kg):</label>
-    <input type="number" id="weight" value="1600" min="650" max="2400" step="50">
+    <label for="cilindradas">Cilindradas: <span id="val_cilindradas" class="value-display">200</span></label>
+    <input type="range" id="cilindradas" min="60" max="455" value="200" step="5" oninput="document.getElementById('val_cilindradas').innerText = this.value">
+    
+    <label for="peso_kg">Peso do Veículo (Kg):</label>
+    <input type="number" id="peso_kg" value="1500" min="700" max="2500" step="50">
 
-    <label for="model_year">Ano do Modelo (Últimos 2 dígitos): <span id="year_value">75</span></label>
-    <input type="range" id="model_year" min="70" max="82" value="75" oninput="document.getElementById('year_value').innerText = this.value">
+    <label for="ano_modelo">Ano do Modelo (70-82): <span id="val_ano" class="value-display">75</span></label>
+    <input type="range" id="ano_modelo" min="70" max="82" value="75" oninput="document.getElementById('val_ano').innerText = this.value">
 
-    <button onclick="fazerPredicao()">Estimar Consumo de MPG</button>
+    <button onclick="fazerPredicao()">Calcular Consumo</button>
 
-    <div id="resultado">Aguardando dados...</div>
+    <div id="resultado"></div>
 
     <script>
-        //Convercoes
-        const KG_TO_LBS = 2.20462; 
-        
-        const MPG_TO_KML = 0.42514; 
-        
         function fazerPredicao() {
-            // 1. Coleta dos valores do HTML
-            const horsepower = parseInt(document.getElementById('horsepower').value);
-            const weight_kg = parseInt(document.getElementById('weight').value); 
-            const model_year = parseInt(document.getElementById('model_year').value);
+            // Coleta
+            const potencia = parseFloat(document.getElementById('potencia').value);
+            const cilindradas = parseFloat(document.getElementById('cilindradas').value);
+            const peso_kg = parseFloat(document.getElementById('peso_kg').value);
+            const ano_modelo = parseFloat(document.getElementById('ano_modelo').value);
             
-            if (isNaN(weight_kg)) {
-                document.getElementById('resultado').innerHTML = '❌ Erro: O peso deve ser um número válido.';
+            const divRes = document.getElementById('resultado');
+
+            // Validação simples
+            if (isNaN(peso_kg)) {
+                alert("Por favor, insira um peso válido.");
                 return;
             }
 
-            
-            const weight_lbs = weight_kg * KG_TO_LBS;
+            divRes.style.display = 'block';
+            divRes.innerHTML = 'Processando com IA...';
 
-            // 3. Prepara o objeto JSON para a API Flask
-            const dadosParaAPI = {
-                horsepower: horsepower,
-            
-                weight: Math.round(weight_lbs), 
-                model_year: model_year
-            };
-
-            const resultadoDiv = document.getElementById('resultado');
-            resultadoDiv.innerHTML = 'Carregando...';
-
-            //Requisicao
+            // Envio
             fetch('http://127.0.0.1:5000/predict_mpg', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(dadosParaAPI)
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    potencia: potencia,
+                    peso_kg: peso_kg,
+                    cilindradas: cilindradas,
+                    ano_modelo: ano_modelo
+                })
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Erro na rede ou servidor: ' + response.status);
-                }
-                return response.json();
-            })
+            .then(res => res.json())
             .then(data => {
-                //Resultado da API
-                if (data.status === 'sucesso') {
-                    const mpg = data.mpg_predito;
-                    // Conversão de MPG para KM/L
-                    const km_por_litro = (mpg * MPG_TO_KML).toFixed(2); 
-
-                    resultadoDiv.innerHTML = `
-                        <span class="result-title">✅ Previsão de Consumo:</span>
-                        
-                        Consumo em KM/L: 
-                        <strong style="font-size: 1.5em; color: green;">${km_por_litro}</strong> km/L
-                        <br>
-                        <span class="unit-detail">(Modelo usou: ${Math.round(weight_lbs)} Lbs)</span>
+                if(data.status === 'sucesso') {
+                    divRes.innerHTML = `
+                        <span style="font-size: 1.2em; color: #555;">Estimativa de Consumo:</span><br>
+                        <strong style="font-size: 2.5em; color: #27ae60;">${data.km_por_litro_predito}</strong> 
+                        <span style="font-size: 1.5em; color: #27ae60;">km/L</span>
                     `;
                 } else {
-                    resultadoDiv.innerHTML = '❌ Erro da API: ' + data.erro;
+                    divRes.innerHTML = `<span style="color:red">Erro: ${data.erro}</span>`;
                 }
             })
-            .catch(error => {
-                resultadoDiv.innerHTML = `❌ Erro de Conexão: Verifique se o app_mpg.py está rodando. Detalhes: ${error}`;
+            .catch(err => {
+                divRes.innerHTML = `<span style="color:red">Erro de Conexão. O servidor está rodando?</span>`;
             });
         }
     </script>
